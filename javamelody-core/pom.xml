@@ -236,7 +236,7 @@
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-web</artifactId>
-			<version>7.0.8</version>
+			<version>7.0.9</version>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
