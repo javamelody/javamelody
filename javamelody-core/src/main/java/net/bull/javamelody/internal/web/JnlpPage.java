@@ -53,12 +53,13 @@ public class JnlpPage {
 	}
 
 	void toJnlp() throws IOException {
-		println("<jnlp spec='1.0+' codebase='" + codebase + "'>");
+		println("<jnlp spec='1.0+' codebase='" + xmlAttribute(codebase) + "'>");
 		println("   <information>");
 		println("      <title>JavaMelody</title>");
 		println("      <vendor>JavaMelody</vendor>");
 		println("      <description>Monitoring</description>");
-		println("      <icon href='" + codebase + "?resource=systemmonitor.png'/>");
+		println("      <icon href='" + xmlAttribute(codebase + "?resource=systemmonitor.png")
+				+ "'/>");
 		println("      <offline-allowed />");
 		println("   </information>");
 		println("   <security> <all-permissions/> </security>");
@@ -66,7 +67,7 @@ public class JnlpPage {
 		println("   <resources>");
 		println("      <j2se version='1.7+' max-heap-size='300m'/>");
 		final String jarFileUrl = getJarFileUrl();
-		println("      <jar href='" + jarFileUrl + "' />");
+		println("      <jar href='" + xmlAttribute(jarFileUrl) + "' />");
 		final Map<String, Object> properties = new LinkedHashMap<>();
 		properties.put("javamelody.application", collector.getApplication());
 		properties.put("javamelody.collectorServer", collectorServer != null);
@@ -94,11 +95,16 @@ public class JnlpPage {
 		// https://bugs.openjdk.java.net/browse/JDK-8023821
 		for (final Map.Entry<String, Object> entry : properties.entrySet()) {
 			println("      <property name='" + JNLP_PREFIX + entry.getKey() + "' value='"
-					+ entry.getValue() + "'/>");
+					+ xmlAttribute(entry.getValue()) + "'/>");
 		}
 		println("   </resources>");
 		println("   <application-desc main-class='net.bull.javamelody.Main' />");
 		println("</jnlp>");
+	}
+
+	// an application name, a cookie or a url can contain ' or &, which would break the xml
+	private static String xmlAttribute(Object value) {
+		return I18N.htmlEncode(String.valueOf(value), false, false);
 	}
 
 	private void println(String string) throws IOException {
